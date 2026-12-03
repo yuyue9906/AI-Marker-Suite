@@ -1,0 +1,34 @@
+name: Sync upstream stable
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - .github/workflows/sync-upstream-stable.yml
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-stable
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork default branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: Fast-forward fork stable to author's stable
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/five-plus-one/AI-Marker-Suite.git
+          git fetch --no-tags upstream +refs/heads/stable:refs/remotes/upstream/stable
+          git push origin refs/remotes/upstream/stable:refs/heads/stable
